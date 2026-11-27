@@ -1,1 +1,3135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedQueue Digital — Misi 01: Rumah Sakit Digital</title>
 
+  <!-- Google Fonts: Plus Jakarta Sans & Inter untuk tipografi medis modern -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      /* Warna Latar & Permukaan */
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-color: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      /* Warna Utama Biru Medis */
+      --primary-dark: #0369A1;
+      --primary: #0284C7;
+      --primary-light: #E0F2FE;
+      --primary-hover: #075985;
+
+      /* Warna Status Semantik */
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --rose: #DC2626;
+      --rose-bg: #FEF2F2;
+      --rose-border: #FECACA;
+
+      /* Warna Teks */
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-inverse: #FFFFFF;
+
+      /* Bayangan & Radius */
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      /* Tipografi */
+      --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Transisi */
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      color: var(--text-main);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    /* Angka tabular untuk nomor antrean dan waktu agar sejajar sempurna */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & HEADER NAVIGATION
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      background-color: var(--primary-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      width: fit-content;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.875rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.65);
+      }
+      70% {
+        box-shadow: 0 0 0 8px rgba(5, 150, 105, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0);
+      }
+    }
+
+    /* Navigasi 3 Tab Utama */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background-color: var(--bg-subtle);
+      padding: 0.375rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.6875rem 0.75rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 44px;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary-dark);
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 900px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .nav-tabs {
+        width: auto;
+        min-width: 560px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .tab-btn {
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        padding: 0.5rem 0.35rem;
+      }
+    }
+
+    /* ==========================================================================
+       4. MAIN CONTENT & TAB PANELS
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 1.75rem 0 3.5rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Kartu & Komponen Umum */
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    /* Banner Solusi Tab 1 */
+    .solution-banner {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: var(--text-inverse);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 8px 20px -4px rgba(3, 105, 161, 0.25);
+    }
+
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      max-width: 720px;
+    }
+
+    .banner-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .banner-title {
+      color: #FFFFFF;
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .banner-text {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .banner-metrics {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .banner-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8rem;
+    }
+
+    .banner-pill strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       5. TAB 1: AMBIL ANTREAN (FORM, E-TIKET & TIKET SAYA)
+       ========================================================================== */
+    .patient-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .patient-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-label .required {
+      color: var(--rose);
+      margin-left: 2px;
+    }
+
+    .form-label .optional-tag {
+      font-weight: 500;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-full);
+      margin-left: 0.35rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.725rem 0.95rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9375rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      min-height: 46px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .form-input.error {
+      border-color: var(--rose);
+      background-color: var(--rose-bg);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--rose);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 0.35rem;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Radio Card Selectors (Penjamin, Poli, Sesi) */
+    .radio-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.625rem;
+    }
+
+    .radio-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 520px) {
+      .radio-grid-3,
+      .radio-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-card {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .choice-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .choice-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.75rem 0.875rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      transition: all var(--transition-fast);
+      height: 100%;
+    }
+
+    .choice-card:hover .choice-box {
+      border-color: var(--primary);
+      background-color: #F0F9FF;
+    }
+
+    .choice-card input[type="radio"]:checked + .choice-box {
+      border-color: var(--primary-dark);
+      background-color: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary-dark);
+    }
+
+    .choice-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .choice-sub {
+      font-size: 0.775rem;
+      color: var(--text-secondary);
+    }
+
+    .poli-code-pill {
+      font-size: 0.725rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-subtle);
+      color: var(--primary-dark);
+    }
+
+    .choice-card input[type="radio"]:checked + .choice-box .poli-code-pill {
+      background-color: var(--primary-dark);
+      color: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      min-height: 46px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: var(--text-inverse);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-hover), var(--primary-dark));
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-emerald:hover {
+      background-color: #047857;
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8125rem;
+      min-height: 36px;
+    }
+
+    /* E-Tiket Digital Card */
+    .ticket-placeholder {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .ticket-placeholder-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1rem;
+      border-radius: var(--radius-full);
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eticket-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .eticket-top {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #FFFFFF;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eticket-hospital {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .eticket-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .eticket-hero {
+      padding: 1.5rem;
+      text-align: center;
+      background: radial-gradient(circle at top, #F0F9FF 0%, #FFFFFF 70%);
+      border-bottom: 2px dashed var(--border-color);
+      position: relative;
+    }
+
+    /* Efek potongan tiket di kiri & kanan */
+    .eticket-hero::before,
+    .eticket-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+    }
+
+    .eticket-hero::before {
+      left: -11px;
+    }
+
+    .eticket-hero::after {
+      right: -11px;
+    }
+
+    .eticket-number-caption {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .eticket-number {
+      font-family: var(--font-heading);
+      font-size: 3.25rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.1;
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    .eticket-poli-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-full);
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .eticket-body {
+      padding: 1.35rem 1.5rem;
+    }
+
+    .eticket-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .eticket-stat-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .eticket-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .eticket-stat-val {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.15rem;
+    }
+
+    .eticket-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.25rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .detail-key {
+      color: var(--text-muted);
+    }
+
+    .detail-val {
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .eticket-qr-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background-color: var(--bg-subtle);
+      padding: 0.875rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .qr-box {
+      width: 76px;
+      height: 76px;
+      background: #FFFFFF;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-info {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .qr-info strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .eticket-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 420px) {
+      .eticket-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Daftar Tiket Saya */
+    .my-tickets-section {
+      margin-top: 1.75rem;
+    }
+
+    .ticket-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-ticket-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.125rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .mini-ticket-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .mini-ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .mini-ticket-num {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-waiting {
+      background-color: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .status-serving {
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-done {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       6. TAB 2: MONITOR & LOKET (LIVE DISPLAY BOARD & OPERATOR PANEL)
+       ========================================================================== */
+    .monitor-top-bar {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .monitor-board-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .monitor-board-title h2 {
+      color: #FFFFFF;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .monitor-board-title p {
+      font-size: 0.8125rem;
+      color: #94A3B8;
+    }
+
+    .clock-display {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .clock-time {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #38BDF8;
+    }
+
+    /* 4 Kartu Besar "Sedang Dilayani" */
+    .serving-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .serving-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-top: 4px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .serving-card.highlight-call {
+      animation: cardFlash 1s ease;
+    }
+
+    @keyframes cardFlash {
+      0% {
+        background-color: var(--emerald-bg);
+        transform: scale(1.02);
+      }
+      100% {
+        background-color: var(--bg-surface);
+        transform: scale(1);
+      }
+    }
+
+    .serving-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .serving-poli-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .serving-room {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .serving-number-wrap {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .serving-number {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .serving-patient {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .serving-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    /* Layout Bawah Monitor: Daftar Antrean + Panel Petugas Loket */
+    .monitor-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .monitor-bottom-grid {
+        grid-template-columns: 1.35fr 0.65fr;
+      }
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-pill {
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .filter-pill.active {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+    }
+
+    /* Tabel Responsif */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .data-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.775rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 0.825rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: #F8FAFC;
+    }
+
+    .queue-code-cell {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary-dark);
+    }
+
+    /* Panel Simulasi Petugas Loket */
+    .operator-card {
+      background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 35%);
+      border: 1.5px solid #BAE6FD;
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .operator-preview {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin: 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .op-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .op-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    /* ==========================================================================
+       7. TAB 3: RANCANGAN KEBUTUHAN SISTEM (DOKUMENTASI MISI 01)
+       ========================================================================== */
+    .doc-section {
+      margin-bottom: 2rem;
+    }
+
+    .doc-section-header {
+      margin-bottom: 1rem;
+    }
+
+    .doc-section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .doc-section-sub {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    /* Perbandingan As-Is vs To-Be */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .comparison-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .compare-card {
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-card.as-is {
+      border-top: 4px solid var(--amber);
+    }
+
+    .compare-card.to-be {
+      border-top: 4px solid var(--emerald);
+    }
+
+    .compare-badge {
+      display: inline-block;
+      font-size: 0.725rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 0.75rem;
+    }
+
+    .as-is .compare-badge {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .to-be .compare-badge {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.85rem;
+    }
+
+    .compare-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .compare-list li span.bullet-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* Aktor Sistem Grid */
+    .actors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .actor-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .actor-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .actor-card h4 {
+      font-size: 1.025rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .actor-card p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* NFR Cards Grid */
+    .nfr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .nfr-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nfr-code {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    .nfr-card h4 {
+      font-size: 0.975rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .nfr-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Visual User Flow 5 Langkah */
+    .flow-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 900px) {
+      .flow-steps {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.75rem;
+      }
+    }
+
+    .flow-step {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .flow-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flow-step h4 {
+      font-size: 0.925rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .flow-step p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       8. TOAST NOTIFICATION SYSTEM (PENGGANTI ALERT)
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: calc(100vw - 2.5rem);
+      width: 390px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.125rem;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      border-left: 4px solid var(--primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.toast-call {
+      border-left-color: var(--emerald);
+      background: #064E3B;
+    }
+
+    .toast.toast-info {
+      border-left-color: #38BDF8;
+    }
+
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .toast-body {
+      flex: 1;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.15rem;
+      color: #FFFFFF;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 2px;
+    }
+
+    /* ==========================================================================
+       9. FOOTER & PRINT STYLES
+       ========================================================================== */
+    .app-footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 1.25rem 0;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #activeTicketWrapper,
+      #activeTicketWrapper * {
+        visibility: visible;
+      }
+      #activeTicketWrapper {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 420px;
+      }
+      .eticket-actions {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER APLIKASI & NAVIGASI 3 TAB UTAMA
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <!-- Ikon Palang Medis + Digital Pulse -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6v12M6 12h12" />
+              <rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="mission-badge">MISI 01 — RUMAH SAKIT DIGITAL</span>
+            <h1 class="brand-title">MedQueue Digital</h1>
+            <span class="brand-subtitle">Sistem Antrean & Reservasi Poliklinik Terpadu</span>
+          </div>
+        </div>
+
+        <div class="header-status-pill" title="Sistem sinkronisasi antrean aktif">
+          <span class="live-dot"></span>
+          <span>Layanan Online Aktif</span>
+        </div>
+      </div>
+
+      <!-- 3 Tombol Navigasi Tab Utama -->
+      <nav class="nav-tabs" role="tablist" aria-label="Navigasi Utama MedQueue Digital">
+        <button
+          type="button"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          data-tab="tab-pasien"
+          id="btn-tab-pasien"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <path d="M9 16l2 2 4-4" />
+          </svg>
+          <span>Ambil Antrean (Pasien)</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="tab-monitor"
+          id="btn-tab-monitor"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          <span>Monitor &amp; Loket (Live)</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="tab-rancangan"
+          id="btn-tab-rancangan"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>Rancangan Kebutuhan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       KONTEN UTAMA (3 TAB INTERAKTIF)
+       ======================================================================== -->
+  <main class="main-content">
+    <div class="container">
+      <!-- ====================================================================
+           TAB 1: AMBIL ANTREAN (PASIEN)
+           ==================================================================== -->
+      <section id="tab-pasien" class="tab-panel active" role="tabpanel" aria-labelledby="btn-tab-pasien">
+        <!-- Banner Solusi -->
+        <div class="solution-banner">
+          <div class="banner-content">
+            <div class="banner-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="banner-title">Ambil nomor antrean dari rumah, datang sesuai estimasi jam panggilan.</h2>
+              <p class="banner-text">
+                Tidak perlu lagi datang subuh ke loket pendaftaran rumah sakit. Dapatkan E-Tiket QR Code secara instan dan pantau pergerakan antrean langsung dari ponsel Anda.
+              </p>
+            </div>
+          </div>
+
+          <div class="banner-metrics">
+            <div class="banner-pill">
+              <span>Total Antrean Aktif</span>
+              <strong id="bannerTotalQueue" class="tabular-nums">8 Pasien</strong>
+            </div>
+            <div class="banner-pill">
+              <span>Poliklinik Buka</span>
+              <strong>4 Poli Aktif</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Form Pendaftaran & Kartu E-Tiket -->
+        <div class="patient-grid">
+          <!-- Kolom Kiri: Form Pendaftaran Antrean Digital -->
+          <div class="card" id="formCardSection">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Formulir Antrean Poliklinik Online</h3>
+                <p class="card-desc">Lengkapi data pasien untuk mendapatkan nomor antrean &amp; estimasi jam periksa.</p>
+              </div>
+            </div>
+
+            <form id="queueBookingForm" novalidate>
+              <!-- Nama Lengkap Pasien -->
+              <div class="form-group">
+                <label class="form-label" for="patientName">
+                  Nama Lengkap Pasien <span class="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="patientName"
+                  class="form-input"
+                  placeholder="Contoh: Budi Santoso"
+                  autocomplete="name"
+                  required
+                />
+                <span class="error-msg" id="nameError">Mohon masukkan nama lengkap pasien (minimal 3 karakter).</span>
+              </div>
+
+              <!-- NIK / No. Rekam Medis (Opsional) -->
+              <div class="form-group">
+                <label class="form-label" for="patientId">
+                  NIK / No. Rekam Medis
+                  <span class="optional-tag">Opsional untuk pasien baru</span>
+                </label>
+                <input
+                  type="text"
+                  id="patientId"
+                  class="form-input tabular-nums"
+                  placeholder="Contoh: 3201123456780001 atau RM-2026-089"
+                />
+              </div>
+
+              <!-- Kategori Penjamin -->
+              <div class="form-group">
+                <label class="form-label">Kategori Penjamin <span class="required">*</span></label>
+                <div class="radio-grid-3">
+                  <label class="choice-card">
+                    <input type="radio" name="penjamin" value="BPJS Kesehatan" checked />
+                    <div class="choice-box">
+                      <span class="choice-title">BPJS Kesehatan</span>
+                      <span class="choice-sub">Rujukan / Faskes 1</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="penjamin" value="Umum" />
+                    <div class="choice-box">
+                      <span class="choice-title">Pasien Umum</span>
+                      <span class="choice-sub">Pembayaran Mandiri</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="penjamin" value="Asuransi" />
+                    <div class="choice-box">
+                      <span class="choice-title">Asuransi</span>
+                      <span class="choice-sub">Rekanan Perusahaan</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pilih Poliklinik -->
+              <div class="form-group">
+                <label class="form-label">Pilih Poliklinik Tujuan <span class="required">*</span></label>
+                <div class="radio-grid-2">
+                  <label class="choice-card">
+                    <input type="radio" name="poli" value="A" checked />
+                    <div class="choice-box">
+                      <span class="choice-title">
+                        <span>Poli Umum</span>
+                        <span class="poli-code-pill">Kode A</span>
+                      </span>
+                      <span class="choice-sub">Estimasi 10 menit / pasien</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="poli" value="B" />
+                    <div class="choice-box">
+                      <span class="choice-title">
+                        <span>Poli Gigi</span>
+                        <span class="poli-code-pill">Kode B</span>
+                      </span>
+                      <span class="choice-sub">Estimasi 15 menit / pasien</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="poli" value="C" />
+                    <div class="choice-box">
+                      <span class="choice-title">
+                        <span>Poli Anak</span>
+                        <span class="poli-code-pill">Kode C</span>
+                      </span>
+                      <span class="choice-sub">Estimasi 12 menit / pasien</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="poli" value="D" />
+                    <div class="choice-box">
+                      <span class="choice-title">
+                        <span>Poli Penyakit Dalam</span>
+                        <span class="poli-code-pill">Kode D</span>
+                      </span>
+                      <span class="choice-sub">Estimasi 15 menit / pasien</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pilih Sesi Kunjungan -->
+              <div class="form-group">
+                <label class="form-label">Pilih Sesi Kunjungan <span class="required">*</span></label>
+                <div class="radio-grid-2">
+                  <label class="choice-card">
+                    <input type="radio" name="sesi" value="Pagi" checked />
+                    <div class="choice-box">
+                      <span class="choice-title">Sesi Pagi</span>
+                      <span class="choice-sub tabular-nums">08:00 – 11:00 WIB</span>
+                    </div>
+                  </label>
+
+                  <label class="choice-card">
+                    <input type="radio" name="sesi" value="Siang" />
+                    <div class="choice-box">
+                      <span class="choice-title">Sesi Siang</span>
+                      <span class="choice-sub tabular-nums">13:00 – 15:00 WIB</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span>Dapatkan Nomor Antrean Digital</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Kolom Kanan: Kartu E-Tiket Antrean Digital -->
+          <div id="activeTicketWrapper">
+            <!-- Placeholder sebelum form disubmit -->
+            <div class="ticket-placeholder" id="ticketEmptyState">
+              <div class="ticket-placeholder-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <path d="M3 14h7v7H3z" />
+                </svg>
+              </div>
+              <h3>E-Tiket Antrean Anda</h3>
+              <p style="font-size: 0.875rem; margin-top: 0.4rem;">
+                Isi formulir pendaftaran di samping untuk menerbitkan nomor antrean digital, kode QR verifikasi, dan estimasi jam panggilan Anda.
+              </p>
+            </div>
+
+            <!-- Kartu E-Tiket Aktif (dirender dinamis oleh JS) -->
+            <div id="eticketRenderArea" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Daftar "Tiket Saya" untuk Pemantauan Status Real-Time -->
+        <div class="my-tickets-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Tiket Saya (Pemantauan Real-Time)</h3>
+                <p class="card-desc">Status tiket Anda diperbarui secara otomatis saat petugas loket memanggil antrean berikutnya.</p>
+              </div>
+              <span class="status-badge status-serving" id="myTicketCounter">0 Tiket Terdaftar</span>
+            </div>
+
+            <div id="myTicketsContainer" class="ticket-list">
+              <!-- Diisi oleh JavaScript -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: MONITOR & LOKET (LIVE)
+           ==================================================================== -->
+      <section id="tab-monitor" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-monitor">
+        <!-- Header Layar Informasi Rumah Sakit -->
+        <div class="monitor-top-bar">
+          <div class="monitor-board-title">
+            <div class="brand-logo" style="background: #0284C7;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </div>
+            <div>
+              <h2>LAYAR INFORMASI PENDAFTARAN &amp; POLIKLINIK</h2>
+              <p>Melayani Lebih Baik • Pembaruan Antrean Real-Time</p>
+            </div>
+          </div>
+
+          <div class="clock-display">
+            <span class="live-dot"></span>
+            <span id="liveClock" class="clock-time tabular-nums">08:00:00 WIB</span>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Besar "Sedang Dilayani" untuk Setiap Poli -->
+        <div class="serving-grid" id="servingCardsGrid">
+          <!-- Dirender dinamis oleh JS -->
+        </div>
+
+        <!-- Grid Bawah: Daftar Antrean Berikutnya + Panel Simulasi Petugas Loket -->
+        <div class="monitor-bottom-grid">
+          <!-- Daftar Antrean Berikutnya -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Daftar Antrean Berikutnya</h3>
+                <p class="card-desc">Urutan antrean aktif yang otomatis diperbarui saat pendaftaran baru atau pemanggilan loket.</p>
+              </div>
+            </div>
+
+            <!-- Filter Poli -->
+            <div class="filter-pills" id="poliFilterPills">
+              <button type="button" class="filter-pill active" data-filter="ALL">Semua Poli</button>
+              <button type="button" class="filter-pill" data-filter="A">Poli Umum (A)</button>
+              <button type="button" class="filter-pill" data-filter="B">Poli Gigi (B)</button>
+              <button type="button" class="filter-pill" data-filter="C">Poli Anak (C)</button>
+              <button type="button" class="filter-pill" data-filter="D">Poli Penyakit Dalam (D)</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No. Antrean</th>
+                    <th>Nama Pasien</th>
+                    <th>Poliklinik</th>
+                    <th>Penjamin</th>
+                    <th>Est. Panggil</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="upcomingQueueBody">
+                  <!-- Dirender dinamis oleh JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel Simulasi Petugas Loket -->
+          <aside class="operator-card" aria-label="Panel Simulasi Petugas Loket">
+            <div class="card-header" style="border-bottom-color: #BAE6FD;">
+              <div>
+                <span class="mission-badge" style="margin-bottom: 0.4rem;">WORKSTATION PETUGAS</span>
+                <h3 class="card-title">Simulasi Petugas Loket</h3>
+                <p class="card-desc">Kontrol pemanggilan antrean untuk menguji perubahan status secara langsung.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="operatorPoliSelect">Pilih Poliklinik / Loket Aktif</label>
+              <select id="operatorPoliSelect" class="form-input">
+                <option value="A">Poli Umum (Kode A) — Loket 1</option>
+                <option value="B">Poli Gigi (Kode B) — Loket 2</option>
+                <option value="C">Poli Anak (Kode C) — Loket 3</option>
+                <option value="D">Poli Penyakit Dalam (Kode D) — Loket 4</option>
+              </select>
+            </div>
+
+            <!-- Ringkasan Antrean Poli Terpilih -->
+            <div class="operator-preview" id="operatorPreviewBox">
+              <!-- Dirender dinamis oleh JS -->
+            </div>
+
+            <div class="op-actions">
+              <button type="button" class="btn btn-emerald" id="btnCallNext">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>Panggil Antrean Berikutnya</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRecallCurrent">
+                <span>Panggil Ulang Nomor Aktif</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: RANCANGAN KEBUTUHAN SISTEM (DOKUMENTASI MISI 01)
+           ==================================================================== -->
+      <section id="tab-rancangan" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-rancangan">
+        <!-- 1. Perbandingan Kondisi Lama (As-Is) vs Sistem Baru (To-Be) -->
+        <div class="doc-section">
+          <div class="doc-section-header">
+            <h2 class="doc-section-title">1. Analisis Perubahan Proses: Kondisi Lama (As-Is) vs Sistem Baru (To-Be)</h2>
+            <p class="doc-section-sub">Transformasi alur pendaftaran pasien untuk menghilangkan penumpukan antrean fisik di pagi hari.</p>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="compare-card as-is">
+              <span class="compare-badge">Kondisi Lama (As-Is)</span>
+              <h3>Antrean Fisik Konvensional</h3>
+              <ul class="compare-list">
+                <li>
+                  <span class="bullet-icon" style="color: var(--amber);">✕</span>
+                  <span><strong>Datang Subuh / Pagi Sekali:</strong> Pasien harus hadir di rumah sakit sejak pukul 05.00–06.00 pagi hanya untuk berebut nomor kertas di loket pendaftaran.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--amber);">✕</span>
+                  <span><strong>Penumpukan di Area Pendaftaran:</strong> Kerumunan pasien di depan loket meningkatkan risiko penularan penyakit dan menurunkan kenyamanan layanan.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--amber);">✕</span>
+                  <span><strong>Ketidakpastian Jam Periksa:</strong> Pasien tidak mengetahui estimasi waktu dipanggil sehingga terpaksa menunggu berjam-jam di ruang tunggu.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--amber);">✕</span>
+                  <span><strong>Beban Administrasi Loket:</strong> Pencatatan manual memperlambat verifikasi penjamin (BPJS / Umum / Asuransi).</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="compare-card to-be">
+              <span class="compare-badge">Sistem Baru (To-Be) — MedQueue Digital</span>
+              <h3>Antrean Digital Terintegrasi &amp; Real-Time</h3>
+              <ul class="compare-list">
+                <li>
+                  <span class="bullet-icon" style="color: var(--emerald);">✓</span>
+                  <span><strong>Booking Mandiri dari Rumah:</strong> Pasien mengambil nomor antrean secara online melalui web/ponsel kapan saja sebelum berangkat.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--emerald);">✓</span>
+                  <span><strong>Estimasi Waktu Panggilan Akurat:</strong> Sistem menghitung perkiraan jam periksa berdasarkan durasi rata-rata layanan tiap poliklinik.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--emerald);">✓</span>
+                  <span><strong>E-Tiket QR &amp; Monitor Live:</strong> Kedatangan pasien terdistribusi merata karena pasien cukup tiba 15 menit sebelum jadwal estimasi.</span>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="color: var(--emerald);">✓</span>
+                  <span><strong>Efisiensi Petugas Loket &amp; Poli:</strong> Pemanggilan pasien satu klik yang langsung tersinkronisasi ke layar informasi ruang tunggu dan ponsel pasien.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Aktor Sistem -->
+        <div class="doc-section">
+          <div class="doc-section-header">
+            <h2 class="doc-section-title">2. Identifikasi Aktor Sistem (System Actors)</h2>
+            <p class="doc-section-sub">Pengguna utama yang berinteraksi langsung dengan ekosistem Sistem Antrean Digital.</p>
+          </div>
+
+          <div class="actors-grid">
+            <div class="actor-card">
+              <div class="actor-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
+              <h4>Pasien / Keluarga Pasien</h4>
+              <p>Melakukan registrasi antrean online dari rumah, memilih poliklinik &amp; sesi kunjungan, menyimpan E-Tiket QR, serta memantau status antrean secara real-time.</p>
+            </div>
+
+            <div class="actor-card">
+              <div class="actor-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg>
+              </div>
+              <h4>Petugas Pendaftaran / Loket</h4>
+              <p>Memverifikasi kedatangan pasien melalui pemindaian E-Tiket QR, memanggil nomor antrean berikutnya, dan mengelola kelancaran alur pendaftaran.</p>
+            </div>
+
+            <div class="actor-card">
+              <div class="actor-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </div>
+              <h4>Admin Poliklinik &amp; Manajemen</h4>
+              <p>Mengatur kuota antrean per sesi, memperbarui jadwal dokter poli, serta memantau laporan waktu tunggu dan tingkat kepadatan layanan harian.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Tabel Kebutuhan Fungsional -->
+        <div class="doc-section">
+          <div class="doc-section-header">
+            <h2 class="doc-section-title">3. Spesifikasi Kebutuhan Fungsional (Functional Requirements)</h2>
+            <p class="doc-section-sub">Fitur inti yang wajib tersedia agar sistem antrean digital menyelesaikan masalah pendaftaran.</p>
+          </div>
+
+          <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="table-wrapper" style="border: none; border-radius: 0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 90px;">Kode</th>
+                    <th style="width: 220px;">Kebutuhan Fungsional</th>
+                    <th>Deskripsi Spesifikasi Sistem</th>
+                    <th style="width: 150px;">Aktor Utama</th>
+                    <th style="width: 110px;">Prioritas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="queue-code-cell">FR-01</td>
+                    <td><strong>Pendaftaran &amp; Pemilihan Poli Online</strong></td>
+                    <td>Sistem menyediakan formulir registrasi mandiri bagi pasien untuk mengisi identitas (Nama, NIK/No. RM opsional), memilih penjamin (BPJS/Umum/Asuransi), poliklinik tujuan, dan sesi kunjungan.</td>
+                    <td>Pasien</td>
+                    <td><span class="status-badge status-serving">Tinggi</span></td>
+                  </tr>
+                  <tr>
+                    <td class="queue-code-cell">FR-02</td>
+                    <td><strong>Generasi Nomor &amp; E-Tiket QR</strong></td>
+                    <td>Sistem secara otomatis menerbitkan nomor antrean berurutan sesuai kode poliklinik (A, B, C, D) beserta E-Tiket digital yang dilengkapi kode QR unik dan opsi simpan/cetak.</td>
+                    <td>Sistem / Pasien</td>
+                    <td><span class="status-badge status-serving">Tinggi</span></td>
+                  </tr>
+                  <tr>
+                    <td class="queue-code-cell">FR-03</td>
+                    <td><strong>Kalkulasi Estimasi Waktu Tunggu</strong></td>
+                    <td>Sistem menghitung jumlah antrean aktif di depan pasien dan mengalikannya dengan rata-rata waktu layanan poli untuk menampilkan estimasi jam panggilan yang akurat.</td>
+                    <td>Sistem</td>
+                    <td><span class="status-badge status-serving">Tinggi</span></td>
+                  </tr>
+                  <tr>
+                    <td class="queue-code-cell">FR-04</td>
+                    <td><strong>Layar Monitor Antrean Real-Time</strong></td>
+                    <td>Sistem menampilkan papan informasi digital yang memuat nomor antrean "Sedang Dilayani" di tiap poli serta daftar antrean berikutnya secara langsung tanpa perlu muat ulang halaman.</td>
+                    <td>Pasien / Petugas</td>
+                    <td><span class="status-badge status-serving">Tinggi</span></td>
+                  </tr>
+                  <tr>
+                    <td class="queue-code-cell">FR-05</td>
+                    <td><strong>Pemanggilan &amp; Manajemen Antrean Loket</strong></td>
+                    <td>Petugas loket/poli dapat memanggil antrean berikutnya atau memanggil ulang nomor aktif, mengubah status antrean lama menjadi "Selesai", dan memperbarui antrean berikutnya.</td>
+                    <td>Petugas Loket</td>
+                    <td><span class="status-badge status-serving">Tinggi</span></td>
+                  </tr>
+                  <tr>
+                    <td class="queue-code-cell">FR-06</td>
+                    <td><strong>Notifikasi Status Antrean</strong></td>
+                    <td>Sistem memberikan umpan balik visual (badge status &amp; toast panggilan) maupun isyarat audio saat nomor antrean pasien dipanggil menuju loket atau ruang poliklinik.</td>
+                    <td>Pasien / Petugas</td>
+                    <td><span class="status-badge status-waiting">Menengah</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Kartu Kebutuhan Non-Fungsional -->
+        <div class="doc-section">
+          <div class="doc-section-header">
+            <h2 class="doc-section-title">4. Spesifikasi Kebutuhan Non-Fungsional (Non-Functional Requirements)</h2>
+            <p class="doc-section-sub">Standar kualitas teknis, keandalan, dan pengalaman pengguna sistem.</p>
+          </div>
+
+          <div class="nfr-grid">
+            <div class="nfr-card">
+              <div class="nfr-code">NFR-01 • USABILITY</div>
+              <h4>Antarmuka Ramah Mobile &amp; Lansia</h4>
+              <p>Desain responsif (mobile-first) dengan kontras warna tinggi, tipografi jelas, dan alur pendaftaran maksimal 3 langkah agar mudah digunakan semua kalangan pasien.</p>
+            </div>
+
+            <div class="nfr-card">
+              <div class="nfr-code">NFR-02 • PERFORMANCE</div>
+              <h4>Sinkronisasi Real-Time &lt; 2 Detik</h4>
+              <p>Perubahan status pemanggilan dari workstation petugas wajib tampil pada layar monitor ruang tunggu dan tiket pasien dalam waktu kurang dari 2 detik.</p>
+            </div>
+
+            <div class="nfr-card">
+              <div class="nfr-code">NFR-03 • AVAILABILITY</div>
+              <h4>Ketersediaan Akses 24/7 (Booking H-1)</h4>
+              <p>Layanan web pendaftaran tersedia 24 jam nonstop dengan uptime 99,5% sehingga pasien dapat melakukan reservasi antrean sejak H-1 kunjungan.</p>
+            </div>
+
+            <div class="nfr-card">
+              <div class="nfr-code">NFR-04 • SECURITY &amp; PRIVACY</div>
+              <h4>Perlindungan Privasi Data Pasien</h4>
+              <p>Menyamarkan sebagian NIK pada tampilan publik monitor ruang tunggu dan menerapkan validasi input untuk menjaga kerahasiaan identitas medis pasien.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Visual Alur Sistem (User Flow 5 Langkah) -->
+        <div class="doc-section" style="margin-bottom: 0;">
+          <div class="doc-section-header">
+            <h2 class="doc-section-title">5. Alur Pengguna Sistem (End-to-End User Flow)</h2>
+            <p class="doc-section-sub">Perjalanan pasien dari pengambilan antrean di rumah hingga masuk ke ruang pemeriksaan dokter.</p>
+          </div>
+
+          <div class="flow-container">
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <h4>Ambil Antrean Online di Rumah</h4>
+                <p>Pasien membuka MedQueue Digital, mengisi nama, memilih penjamin, poliklinik tujuan, dan sesi kunjungan.</p>
+              </div>
+
+              <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <h4>Dapat E-Tiket &amp; Estimasi Jam</h4>
+                <p>Sistem menerbitkan nomor antrean (mis. A-006), QR Code verifikasi, serta estimasi jam panggilan.</p>
+              </div>
+
+              <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <h4>Pantau Antrean Live</h4>
+                <p>Pasien memantau pergerakan nomor antrean secara real-time dari rumah tanpa perlu menunggu lama di RS.</p>
+              </div>
+
+              <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <h4>Check-In / Verifikasi QR</h4>
+                <p>Pasien tiba 15 menit sebelum jadwal estimasi dan menunjukkan E-Tiket QR kepada petugas loket pendaftaran.</p>
+              </div>
+
+              <div class="flow-step">
+                <div class="flow-step-num">5</div>
+                <h4>Masuk Ruang Poliklinik</h4>
+                <p>Petugas memanggil nomor antrean pada layar monitor &amp; audio, pasien langsung masuk ke ruang poli tujuan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER APLIKASI
+       ======================================================================== -->
+  <footer class="app-footer">
+    <div class="container">
+      <p><strong>MedQueue Digital</strong> — Prototipe &amp; Rancangan Sistem Antrean Rumah Sakit Digital (Misi 01)</p>
+    </div>
+  </footer>
+
+  <!-- Container Notifikasi Toast (Menggantikan alert/confirm) -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: STATE MANAGEMENT, LOGIKA ANTREAN & INTERAKSI UI
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. KONFIGURASI DATA MASTER POLIKLINIK
+         ---------------------------------------------------------------------- */
+      const POLI_CONFIG = {
+        A: {
+          code: "A",
+          name: "Poli Umum",
+          room: "Loket 1 • Ruang Poli Umum",
+          avgMinutes: 10,
+        },
+        B: {
+          code: "B",
+          name: "Poli Gigi",
+          room: "Loket 2 • Ruang Poli Gigi",
+          avgMinutes: 15,
+        },
+        C: {
+          code: "C",
+          name: "Poli Anak",
+          room: "Loket 3 • Ruang Poli Anak",
+          avgMinutes: 12,
+        },
+        D: {
+          code: "D",
+          name: "Poli Penyakit Dalam",
+          room: "Loket 4 • Ruang Penyakit Dalam",
+          avgMinutes: 15,
+        },
+      };
+
+      /* ----------------------------------------------------------------------
+         2. STATE ANTREAN AWAL REALISTIS (A-001 s.d. A-005 + POLI LAINNYA)
+         ---------------------------------------------------------------------- */
+      const state = {
+        queues: [
+          // Poli Umum (A): A-001 sedang dilayani, A-002 s.d. A-005 menunggu
+          {
+            id: "q-a1",
+            number: "A-001",
+            seq: 1,
+            poliCode: "A",
+            patientName: "Ahmad Fauzi",
+            patientId: "3201011205880002",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "serving", // 'serving' | 'waiting' | 'done'
+            isUserTicket: false,
+            createdAt: "07:45",
+          },
+          {
+            id: "q-a2",
+            number: "A-002",
+            seq: 2,
+            poliCode: "A",
+            patientName: "Siti Aminah",
+            patientId: "3201024509920004",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "07:50",
+          },
+          {
+            id: "q-a3",
+            number: "A-003",
+            seq: 3,
+            poliCode: "A",
+            patientName: "Hendra Wijaya",
+            patientId: "RM-2026-104",
+            penjamin: "Umum",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "07:54",
+          },
+          {
+            id: "q-a4",
+            number: "A-004",
+            seq: 4,
+            poliCode: "A",
+            patientName: "Nurul Hidayah",
+            patientId: "3201046103950001",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "07:58",
+          },
+          {
+            id: "q-a5",
+            number: "A-005",
+            seq: 5,
+            poliCode: "A",
+            patientName: "Rizky Pratama",
+            patientId: "Pasien Baru",
+            penjamin: "Asuransi",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "08:02",
+          },
+
+          // Poli Gigi (B)
+          {
+            id: "q-b1",
+            number: "B-001",
+            seq: 1,
+            poliCode: "B",
+            patientName: "Dewi Lestari",
+            patientId: "RM-2026-211",
+            penjamin: "Umum",
+            sesi: "Pagi",
+            status: "serving",
+            isUserTicket: false,
+            createdAt: "07:48",
+          },
+          {
+            id: "q-b2",
+            number: "B-002",
+            seq: 2,
+            poliCode: "B",
+            patientName: "Fajar Nugroho",
+            patientId: "3201091407900003",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "08:05",
+          },
+
+          // Poli Anak (C)
+          {
+            id: "q-c1",
+            number: "C-001",
+            seq: 1,
+            poliCode: "C",
+            patientName: "Ananda Kayla Putri",
+            patientId: "RM-2026-309",
+            penjamin: "Asuransi",
+            sesi: "Pagi",
+            status: "serving",
+            isUserTicket: false,
+            createdAt: "07:52",
+          },
+          {
+            id: "q-c2",
+            number: "C-002",
+            seq: 2,
+            poliCode: "C",
+            patientName: "M. Rafa Alfarizi",
+            patientId: "Pasien Baru",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "08:08",
+          },
+
+          // Poli Penyakit Dalam (D)
+          {
+            id: "q-d1",
+            number: "D-001",
+            seq: 1,
+            poliCode: "D",
+            patientName: "H. Bambang Sutrisno",
+            patientId: "RM-2026-042",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "serving",
+            isUserTicket: false,
+            createdAt: "07:40",
+          },
+          {
+            id: "q-d2",
+            number: "D-002",
+            seq: 2,
+            poliCode: "D",
+            patientName: "Sri Wahyuni",
+            patientId: "3201055211680005",
+            penjamin: "BPJS Kesehatan",
+            sesi: "Pagi",
+            status: "waiting",
+            isUserTicket: false,
+            createdAt: "08:10",
+          },
+        ],
+        selectedFilterPoli: "ALL",
+        activeTicketId: null,
+        lastCalledPoli: null,
+      };
+
+      /* ----------------------------------------------------------------------
+         3. HELPER FUNCTIONS: FORMAT NOMOR, KALKULASI ESTIMASI & QR SVG
+         ---------------------------------------------------------------------- */
+      function formatQueueNumber(poliCode, seq) {
+        return `${poliCode}-${String(seq).padStart(3, "0")}`;
+      }
+
+      // Menghitung jumlah antrean di depan tiket tertentu pada poli yang sama
+      function getQueuesAheadCount(ticket) {
+        if (ticket.status !== "waiting") return 0;
+        return state.queues.filter(
+          (q) =>
+            q.poliCode === ticket.poliCode &&
+            q.status === "waiting" &&
+            q.seq < ticket.seq
+        ).length;
+      }
+
+      // Menghitung estimasi jam panggilan berdasarkan sesi & antrean di depan
+      function calculateEstimatedTime(ticket) {
+        if (ticket.status === "serving") return "Sekarang";
+        if (ticket.status === "done") return "Selesai";
+
+        const poli = POLI_CONFIG[ticket.poliCode];
+        const aheadWaiting = getQueuesAheadCount(ticket);
+        const hasServing = state.queues.some(
+          (q) => q.poliCode === ticket.poliCode && q.status === "serving"
+        );
+
+        // Total giliran sebelum pasien ini (antrean menunggu di depan + pasien sedang dilayani)
+        const turnsBefore = aheadWaiting + (hasServing ? 1 : 0);
+        const waitMinutes = turnsBefore * poli.avgMinutes;
+
+        // Jam dasar sesi: Pagi mulai 08:00 (480 menit), Siang mulai 13:00 (780 menit)
+        const baseMinutes = ticket.sesi === "Siang" ? 13 * 60 : 8 * 60;
+        const totalMinutes = baseMinutes + waitMinutes;
+
+        const hours = Math.floor(totalMinutes / 60) % 24;
+        const mins = totalMinutes % 60;
+        return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")} WIB`;
+      }
+
+      // Menghasilkan visual SVG QR Code deterministik berdasarkan nomor tiket
+      function generateQrSvg(seedText) {
+        let hash = 0;
+        for (let i = 0; i < seedText.length; i++) {
+          hash = (hash << 5) - hash + seedText.charCodeAt(i);
+          hash |= 0;
+        }
+
+        const size = 7;
+        let rects = "";
+        for (let row = 0; row < size; row++) {
+          for (let col = 0; col < size; col++) {
+            // Finder pattern di sudut kiri atas, kanan atas, kiri bawah
+            const isCorner =
+              (row < 2 && col < 2) ||
+              (row < 2 && col >= size - 2) ||
+              (row >= size - 2 && col < 2);
+
+            const bit = ((Math.abs(hash) >> ((row * size + col) % 24)) & 1) === 1;
+            if (isCorner || bit) {
+              rects += `<rect x="${col * 10 + 4}" y="${row * 10 + 4}" width="8" height="8" rx="1.5" fill="#0F172A" />`;
+            }
+          }
+        }
+
+        return `
+          <svg viewBox="0 0 78 78" width="64" height="64" aria-label="QR Code Tiket ${seedText}">
+            <rect width="78" height="78" fill="#FFFFFF" />
+            ${rects}
+          </svg>
+        `;
+      }
+
+      // Memutar nada bel rumah sakit lembut via Web Audio API (tanpa file eksternal)
+      function playHospitalChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+
+          // Nada 1 (E5) -> Nada 2 (C5)
+          const notes = [659.25, 523.25];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.22 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 0.45);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.22);
+            osc.stop(now + idx * 0.22 + 0.48);
+          });
+        } catch (err) {
+          // Abaikan jika browser memblokir autoplay audio
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. SISTEM NOTIFIKASI TOAST (PENGGANTI ALERT)
+         ---------------------------------------------------------------------- */
+      function showToast(title, message, variant = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast ${variant === "call" ? "toast-call" : "toast-info"}`;
+
+        toast.innerHTML = `
+          <div style="margin-top: 2px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <div class="toast-body">
+            <div class="toast-title">${title}</div>
+            <div>${message}</div>
+          </div>
+          <button type="button" class="toast-close" aria-label="Tutup notifikasi">&times;</button>
+        `;
+
+        const closeBtn = toast.querySelector(".toast-close");
+        closeBtn.addEventListener("click", () => toast.remove());
+
+        container.appendChild(toast);
+
+        // Otomatis hilang setelah 5.5 detik
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.opacity = "0";
+            toast.style.transform = "translateX(20px)";
+            toast.style.transition = "all 0.25s ease";
+            setTimeout(() => toast.remove(), 260);
+          }
+        }, 5500);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. RENDER UI: TAB 1 (E-TIKET & DAFTAR TIKET SAYA)
+         ---------------------------------------------------------------------- */
+      function renderActiveETicket() {
+        const emptyState = document.getElementById("ticketEmptyState");
+        const renderArea = document.getElementById("eticketRenderArea");
+
+        if (!state.activeTicketId) {
+          emptyState.style.display = "block";
+          renderArea.style.display = "none";
+          return;
+        }
+
+        const ticket = state.queues.find((q) => q.id === state.activeTicketId);
+        if (!ticket) {
+          emptyState.style.display = "block";
+          renderArea.style.display = "none";
+          return;
+        }
+
+        emptyState.style.display = "none";
+        renderArea.style.display = "block";
+
+        const poli = POLI_CONFIG[ticket.poliCode];
+        const aheadCount = getQueuesAheadCount(ticket);
+        const estTime = calculateEstimatedTime(ticket);
+
+        let statusBadgeHtml = `<span class="status-badge status-waiting">Menunggu Giliran</span>`;
+        if (ticket.status === "serving") {
+          statusBadgeHtml = `<span class="status-badge status-serving">Sedang Dipanggil</span>`;
+        } else if (ticket.status === "done") {
+          statusBadgeHtml = `<span class="status-badge status-done">Selesai Dilayani</span>`;
+        }
+
+        renderArea.innerHTML = `
+          <div class="eticket-card">
+            <div class="eticket-top">
+              <div>
+                <div class="eticket-hospital">RS DIGITAL MEDQUEUE</div>
+                <div class="eticket-label">E-Tiket Antrean Digital</div>
+              </div>
+              ${statusBadgeHtml}
+            </div>
+
+            <div class="eticket-hero">
+              <div class="eticket-number-caption">NOMOR ANTREAN ANDA</div>
+              <div class="eticket-number tabular-nums">${ticket.number}</div>
+              <div class="eticket-poli-badge">
+                <span>${poli.name}</span>
+                <span>•</span>
+                <span>Sesi ${ticket.sesi}</span>
+              </div>
+            </div>
+
+            <div class="eticket-body">
+              <div class="eticket-stats">
+                <div class="eticket-stat-box">
+                  <div class="eticket-stat-label">Antrean di Depan</div>
+                  <div class="eticket-stat-val tabular-nums">${
+                    ticket.status === "waiting" ? `${aheadCount} Pasien` : "0 Pasien"
+                  }</div>
+                </div>
+                <div class="eticket-stat-box">
+                  <div class="eticket-stat-label">Estimasi Dipanggil</div>
+                  <div class="eticket-stat-val tabular-nums" style="color: var(--primary-dark);">${estTime}</div>
+                </div>
+              </div>
+
+              <div class="eticket-details">
+                <div class="detail-row">
+                  <span class="detail-key">Nama Pasien</span>
+                  <span class="detail-val">${escapeHtml(ticket.patientName)}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">NIK / No. RM</span>
+                  <span class="detail-val tabular-nums">${escapeHtml(ticket.patientId)}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Kategori Penjamin</span>
+                  <span class="detail-val">${escapeHtml(ticket.penjamin)}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-key">Lokasi Tujuan</span>
+                  <span class="detail-val">${poli.room}</span>
+                </div>
+              </div>
+
+              <div class="eticket-qr-row">
+                <div class="qr-box">
+                  ${generateQrSvg(ticket.number + "-" + ticket.patientName)}
+                </div>
+                <div class="qr-info">
+                  <strong>Kode Verifikasi Check-In</strong>
+                  <span>Tunjukkan QR Code ini ke petugas loket/poli maksimal 15 menit sebelum estimasi jam panggilan.</span>
+                </div>
+              </div>
+
+              <div class="eticket-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btnPrintTicket">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  <span>Simpan / Cetak Tiket</span>
+                </button>
+
+                <button type="button" class="btn btn-secondary btn-sm" id="btnNewTicket">
+                  <span>Ambil Antrean Lain</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Event listener tombol aksi E-Tiket
+        document.getElementById("btnPrintTicket").addEventListener("click", () => {
+          showToast(
+            "Menyiapkan E-Tiket Cetak / PDF",
+            `Membuka dialog cetak untuk nomor antrean ${ticket.number} (${poli.name}).`,
+            "info"
+          );
+          setTimeout(() => window.print(), 350);
+        });
+
+        document.getElementById("btnNewTicket").addEventListener("click", () => {
+          const formSection = document.getElementById("formCardSection");
+          document.getElementById("queueBookingForm").reset();
+          formSection.scrollIntoView({ behavior: "smooth" });
+          document.getElementById("patientName").focus();
+        });
+      }
+
+      function renderMyTicketsList() {
+        const container = document.getElementById("myTicketsContainer");
+        const counter = document.getElementById("myTicketCounter");
+        const userTickets = state.queues.filter((q) => q.isUserTicket);
+
+        counter.textContent = `${userTickets.length} Tiket Terdaftar`;
+
+        if (userTickets.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.875rem; background: var(--bg-subtle); border-radius: var(--radius-md);">
+              Belum ada tiket antrean yang Anda daftarkan pada sesi ini. Silakan isi formulir di atas untuk mengambil nomor antrean.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = userTickets
+          .slice()
+          .reverse()
+          .map((t) => {
+            const poli = POLI_CONFIG[t.poliCode];
+            const ahead = getQueuesAheadCount(t);
+            const est = calculateEstimatedTime(t);
+
+            let badge = `<span class="status-badge status-waiting">Menunggu (${ahead} di depan)</span>`;
+            if (t.status === "serving") {
+              badge = `<span class="status-badge status-serving">Sedang Dipanggil</span>`;
+            } else if (t.status === "done") {
+              badge = `<span class="status-badge status-done">Selesai</span>`;
+            }
+
+            return `
+              <div class="mini-ticket-card">
+                <div class="mini-ticket-top">
+                  <span class="mini-ticket-num tabular-nums">${t.number}</span>
+                  ${badge}
+                </div>
+                <div style="font-weight: 700; font-size: 0.925rem;">${escapeHtml(t.patientName)}</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                  ${poli.name} • ${t.penjamin} • Sesi ${t.sesi}
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1px solid var(--border-color); font-size: 0.8rem;">
+                  <span style="color: var(--text-muted);">Est. Panggil: <strong class="tabular-nums" style="color: var(--text-main);">${est}</strong></span>
+                  <button type="button" class="btn btn-secondary btn-sm view-eticket-btn" data-id="${t.id}" style="padding: 0.25rem 0.6rem; min-height: 30px; font-size: 0.75rem;">
+                    Lihat E-Tiket
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // Pasang event untuk tombol "Lihat E-Tiket" pada daftar Tiket Saya
+        container.querySelectorAll(".view-eticket-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTicketId = btn.getAttribute("data-id");
+            renderActiveETicket();
+            document.getElementById("activeTicketWrapper").scrollIntoView({ behavior: "smooth" });
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. RENDER UI: TAB 2 (MONITOR LIVE & PANEL PETUGAS LOKET)
+         ---------------------------------------------------------------------- */
+      function renderMonitorBoard() {
+        const servingGrid = document.getElementById("servingCardsGrid");
+        const poliCodes = ["A", "B", "C", "D"];
+
+        servingGrid.innerHTML = poliCodes
+          .map((code) => {
+            const poli = POLI_CONFIG[code];
+            const current = state.queues.find(
+              (q) => q.poliCode === code && q.status === "serving"
+            );
+            const waitingCount = state.queues.filter(
+              (q) => q.poliCode === code && q.status === "waiting"
+            ).length;
+
+            const isFlashing = state.lastCalledPoli === code ? "highlight-call" : "";
+
+            return `
+              <div class="serving-card ${isFlashing}">
+                <div class="serving-card-header">
+                  <div>
+                    <div class="serving-poli-name">${poli.name}</div>
+                    <div class="serving-room">${poli.room}</div>
+                  </div>
+                  <span class="status-badge status-serving">
+                    <span class="live-dot" style="width: 6px; height: 6px;"></span>
+                    Dilayani
+                  </span>
+                </div>
+
+                <div class="serving-number-wrap">
+                  <div class="serving-number tabular-nums">${current ? current.number : "---"}</div>
+                  <div class="serving-patient">${
+                    current ? escapeHtml(current.patientName) : "Belum ada panggilan"
+                  }</div>
+                </div>
+
+                <div class="serving-footer">
+                  <span>Penjamin: <strong>${current ? current.penjamin : "-"}</strong></span>
+                  <span class="tabular-nums">Sisa: <strong>${waitingCount} antrean</strong></span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // Reset flag animasi flash setelah render
+        state.lastCalledPoli = null;
+
+        // Render Tabel Daftar Antrean Berikutnya
+        const tbody = document.getElementById("upcomingQueueBody");
+        const waitingList = state.queues
+          .filter((q) => q.status === "waiting")
+          .filter((q) =>
+            state.selectedFilterPoli === "ALL"
+              ? true
+              : q.poliCode === state.selectedFilterPoli
+          );
+
+        if (waitingList.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 1.75rem; color: var(--text-muted);">
+                Tidak ada daftar antrean menunggu untuk filter poliklinik ini.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = waitingList
+            .map((q) => {
+              const poli = POLI_CONFIG[q.poliCode];
+              const estTime = calculateEstimatedTime(q);
+              const userTag = q.isUserTicket
+                ? `<span style="font-size: 0.7rem; background: var(--primary-light); color: var(--primary-dark); padding: 2px 6px; border-radius: 99px; font-weight: 700; margin-left: 6px;">Anda</span>`
+                : "";
+
+              return `
+                <tr>
+                  <td class="queue-code-cell tabular-nums">${q.number}</td>
+                  <td><strong>${escapeHtml(q.patientName)}</strong>${userTag}</td>
+                  <td>${poli.name}</td>
+                  <td>${q.penjamin}</td>
+                  <td class="tabular-nums" style="font-weight: 600;">${estTime}</td>
+                  <td><span class="status-badge status-waiting">Menunggu</span></td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+
+        // Update Panel Preview Petugas Loket
+        renderOperatorPreview();
+      }
+
+      function renderOperatorPreview() {
+        const select = document.getElementById("operatorPoliSelect");
+        const previewBox = document.getElementById("operatorPreviewBox");
+        const btnCallNext = document.getElementById("btnCallNext");
+
+        const code = select.value;
+        const current = state.queues.find(
+          (q) => q.poliCode === code && q.status === "serving"
+        );
+        const nextQueue = state.queues.find(
+          (q) => q.poliCode === code && q.status === "waiting"
+        );
+        const totalWaiting = state.queues.filter(
+          (q) => q.poliCode === code && q.status === "waiting"
+        ).length;
+
+        previewBox.innerHTML = `
+          <div class="op-row">
+            <span style="color: var(--text-muted);">Sedang Dilayani:</span>
+            <strong class="tabular-nums" style="color: var(--emerald);">${
+              current ? `${current.number} (${escapeHtml(current.patientName)})` : "Kosong"
+            }</strong>
+          </div>
+          <div class="op-row">
+            <span style="color: var(--text-muted);">Antrean Berikutnya:</span>
+            <strong class="tabular-nums" style="color: var(--primary-dark);">${
+              nextQueue ? `${nextQueue.number} (${escapeHtml(nextQueue.patientName)})` : "Tidak ada"
+            }</strong>
+          </div>
+          <div class="op-row">
+            <span style="color: var(--text-muted);">Total Menunggu:</span>
+            <strong class="tabular-nums">${totalWaiting} Pasien</strong>
+          </div>
+        `;
+
+        btnCallNext.disabled = !nextQueue;
+        btnCallNext.style.opacity = nextQueue ? "1" : "0.55";
+        btnCallNext.style.cursor = nextQueue ? "pointer" : "not-allowed";
+      }
+
+      // Sinkronkan seluruh komponen aplikasi
+      function syncAllViews() {
+        const activeWaitingCount = state.queues.filter((q) => q.status === "waiting").length;
+        document.getElementById("bannerTotalQueue").textContent = `${activeWaitingCount} Menunggu`;
+
+        renderActiveETicket();
+        renderMyTicketsList();
+        renderMonitorBoard();
+      }
+
+      /* ----------------------------------------------------------------------
+         7. EVENT HANDLERS: FORM SUBMIT, LOKET CALL & NAVIGASI TAB
+         ---------------------------------------------------------------------- */
+      function initEventListeners() {
+        // Navigasi 3 Tab Utama
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabPanels = document.querySelectorAll(".tab-panel");
+
+        tabButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-tab");
+
+            tabButtons.forEach((b) => {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            tabPanels.forEach((p) => p.classList.remove("active"));
+
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            document.getElementById(targetId).classList.add("active");
+          });
+        });
+
+        // Submit Form Pendaftaran Antrean Digital (Tab 1)
+        const bookingForm = document.getElementById("queueBookingForm");
+        const nameInput = document.getElementById("patientName");
+        const nameError = document.getElementById("nameError");
+
+        nameInput.addEventListener("input", () => {
+          if (nameInput.value.trim().length >= 3) {
+            nameInput.classList.remove("error");
+            nameError.classList.remove("visible");
+          }
+        });
+
+        bookingForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const rawName = nameInput.value.trim();
+          if (rawName.length < 3) {
+            nameInput.classList.add("error");
+            nameError.classList.add("visible");
+            nameInput.focus();
+            return;
+          }
+
+          const rawId = document.getElementById("patientId").value.trim();
+          const penjamin = bookingForm.querySelector('input[name="penjamin"]:checked').value;
+          const poliCode = bookingForm.querySelector('input[name="poli"]:checked').value;
+          const sesi = bookingForm.querySelector('input[name="sesi"]:checked').value;
+
+          // Hitung nomor urut berikutnya berdasarkan nomor tertinggi di poli yang sama
+          const samePoliQueues = state.queues.filter((q) => q.poliCode === poliCode);
+          const maxSeq = samePoliQueues.reduce((max, item) => Math.max(max, item.seq), 0);
+          const nextSeq = maxSeq + 1;
+          const queueNumber = formatQueueNumber(poliCode, nextSeq);
+
+          const newTicket = {
+            id: "q-" + Date.now(),
+            number: queueNumber,
+            seq: nextSeq,
+            poliCode: poliCode,
+            patientName: rawName,
+            patientId: rawId || "Pasien Baru (Non-RM)",
+            penjamin: penjamin,
+            sesi: sesi,
+            status: "waiting",
+            isUserTicket: true,
+            createdAt: new Date().toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          };
+
+          state.queues.push(newTicket);
+          state.activeTicketId = newTicket.id;
+
+          syncAllViews();
+
+          const poliName = POLI_CONFIG[poliCode].name;
+          const estCall = calculateEstimatedTime(newTicket);
+
+          showToast(
+            `E-Tiket ${queueNumber} Berhasil Diterbitkan`,
+            `${rawName} terdaftar di ${poliName} (Sesi ${sesi}). Estimasi dipanggil pukul ${estCall}.`,
+            "info"
+          );
+
+          // Scroll halus ke kartu E-Tiket pada layar mobile
+          if (window.innerWidth < 960) {
+            document.getElementById("activeTicketWrapper").scrollIntoView({ behavior: "smooth" });
+          }
+        });
+
+        // Filter Poli pada Monitor Live (Tab 2)
+        document.getElementById("poliFilterPills").addEventListener("click", (e) => {
+          const pill = e.target.closest(".filter-pill");
+          if (!pill) return;
+
+          document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+
+          state.selectedFilterPoli = pill.getAttribute("data-filter");
+          renderMonitorBoard();
+        });
+
+        // Dropdown Pilih Poli pada Simulasi Petugas Loket
+        document.getElementById("operatorPoliSelect").addEventListener("change", () => {
+          renderOperatorPreview();
+        });
+
+        // Tombol "Panggil Antrean Berikutnya"
+        document.getElementById("btnCallNext").addEventListener("click", () => {
+          const poliCode = document.getElementById("operatorPoliSelect").value;
+          const poli = POLI_CONFIG[poliCode];
+
+          const currentServing = state.queues.find(
+            (q) => q.poliCode === poliCode && q.status === "serving"
+          );
+          const nextWaiting = state.queues.find(
+            (q) => q.poliCode === poliCode && q.status === "waiting"
+          );
+
+          if (!nextWaiting) {
+            showToast(
+              "Antrean Kosong",
+              `Tidak ada pasien menunggu pada ${poli.name}.`,
+              "info"
+            );
+            return;
+          }
+
+          // Tandai pasien sebelumnya sebagai Selesai
+          if (currentServing) {
+            currentServing.status = "done";
+          }
+
+          // Majukan antrean berikutnya menjadi Sedang Dilayani
+          nextWaiting.status = "serving";
+          state.lastCalledPoli = poliCode;
+
+          syncAllViews();
+          playHospitalChime();
+
+          showToast(
+            `🔔 Panggilan Antrean ${nextWaiting.number}`,
+            `Nomor Antrean ${nextWaiting.number} (${nextWaiting.patientName}) silakan menuju ${poli.room}.`,
+            "call"
+          );
+        });
+
+        // Tombol "Panggil Ulang Nomor Aktif"
+        document.getElementById("btnRecallCurrent").addEventListener("click", () => {
+          const poliCode = document.getElementById("operatorPoliSelect").value;
+          const poli = POLI_CONFIG[poliCode];
+          const currentServing = state.queues.find(
+            (q) => q.poliCode === poliCode && q.status === "serving"
+          );
+
+          if (!currentServing) {
+            showToast("Info Loket", `Belum ada nomor antrean aktif di ${poli.name}.`, "info");
+            return;
+          }
+
+          state.lastCalledPoli = poliCode;
+          renderMonitorBoard();
+          playHospitalChime();
+
+          showToast(
+            `🔔 Panggilan Ulang ${currentServing.number}`,
+            `Nomor Antrean ${currentServing.number} (${currentServing.patientName}) dimohon segera menuju ${poli.room}.`,
+            "call"
+          );
+        });
+      }
+
+      // Jam Digital Live pada Layar Monitor Rumah Sakit
+      function startLiveClock() {
+        const clockEl = document.getElementById("liveClock");
+        function updateClock() {
+          const now = new Date();
+          const formatted = now.toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+          clockEl.textContent = `${formatted} WIB`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+      }
+
+      // Sanitasi teks input pengguna untuk mencegah XSS
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      /* ----------------------------------------------------------------------
+         8. INISIALISASI APLIKASI
+         ---------------------------------------------------------------------- */
+      window.addEventListener("DOMContentLoaded", () => {
+        initEventListeners();
+        startLiveClock();
+        syncAllViews();
+      });
+    })();
+  </script>
+</body>
+</html>
